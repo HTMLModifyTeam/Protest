@@ -1,20 +1,20 @@
 import * as THREE from 'three';
 import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
-import { initStyle } from '/egotrip/js/core/toonStyle.js';
-import { PEOPLE, NOW, STYLE } from '/egotrip/js/data/data.js';
-import { clamp } from '/egotrip/js/utils/Math.js';
 import SoundFX from './audio/SoundFX.js';
-import { fitNearPlane } from '/libs/fitNearPlane.js';
-import { initPeopleMaterials } from '/egotrip/main.js';
+import AngryPerson from './scene/AngryPerson.js';
 import BooBubbles from './scene/BooBubbles.js';
 import CameraRig from './scene/CameraRig.js';
 import Crowd from './scene/Crowd.js';
+import Intro from './scene/Intro.js';
 import Official from './scene/Official.js';
-import AngryPerson from './scene/AngryPerson.js';
+import Player from './scene/Player.js';
 import TrashSystem from './scene/TrashSystem.js';
 import World from './scene/World.js';
-import Intro from './scene/Intro.js';
-import Player from './scene/Player.js';
+import { initStyle } from '/egotrip/js/core/toonStyle.js';
+import { NOW, PEOPLE, STYLE } from '/egotrip/js/data/data.js';
+import { clamp } from '/egotrip/js/utils/Math.js';
+import { initPeopleMaterials } from '/egotrip/main.js';
+import { fitNearPlane } from '/libs/fitNearPlane.js';
 
 export default class ProtestApp {
   constructor() {

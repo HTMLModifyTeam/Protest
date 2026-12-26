@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { pick, rand } from '/egotrip/js/utils/Random.js';
 import { label, lambert } from './helpers.js';
 import { Walker } from './Walker.js';
+import { pick, rand } from '/egotrip/js/utils/Random.js';
 
 const LANE = 6.2, CURB = 4.95, PARK = 11; // the near lane drives toward -x
 const DOOR = new THREE.Vector3(PARK, 0, 4.1);

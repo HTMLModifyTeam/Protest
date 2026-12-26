@@ -1,5 +1,5 @@
-import { rand } from '/egotrip/js/utils/Random.js';
 import Protester from './Protester.js';
+import { rand } from '/egotrip/js/utils/Random.js';
 
 const AREA = { x: 8, front: -3.2, back: 3, gap: 1.05 };
 export default class Crowd {

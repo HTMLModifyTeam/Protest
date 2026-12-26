@@ -1,9 +1,9 @@
 import * as THREE from 'three';
+import { randomLook } from '../data/Look.js';
+import { label, lambert } from './helpers.js';
 import { BONE, NOW } from '/egotrip/js/data/data.js';
 import { Person } from '/egotrip/js/objects/person.js';
 import { pick, rand } from '/egotrip/js/utils/Random.js';
-import { label, lambert } from './helpers.js';
-import { randomLook } from '../data/Look.js';
 
 const SLOGANS = ['검열 반대', '기준을 공개하라', '게임은 죄가 없다', '소통하라', '투명한 심의', '혐규 돌려내!'];
 

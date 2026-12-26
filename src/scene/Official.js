@@ -1,6 +1,6 @@
+import { label } from './helpers.js';
 import { Person } from '/egotrip/js/objects/person.js';
 import { rand } from '/egotrip/js/utils/Random.js';
-import { label } from './helpers.js';
 
 const HOME = -7.2, SPOT = -5.35; // doorway, and just behind the barrier (z -4.8)
 const LINES = ['조용히 하세요!', '검토 중입니다!', '규정대로 했습니다!', '당장 해산하세요!', '쓰레기 던지지 마세요!', '민원은 서면으로!', '답변은 추후에!', '업무 방해입니다!', '경찰 부른다!'];

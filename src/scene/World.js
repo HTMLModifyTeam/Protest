@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { pick, rand } from '/egotrip/js/utils/Random.js';
-import { label, lambert } from './helpers.js';
-import poster from './Posters.js';
 import banner from './Banners.js';
 import billboard from './Billboards.js';
-import Scenery from './Scenery.js';
+import { label, lambert } from './helpers.js';
 import NewsCrew from './NewsCrew.js';
+import poster from './Posters.js';
+import Scenery from './Scenery.js';
 import { SkyClock } from './SkyClock.js';
 import { Walker } from './Walker.js';
+import { pick, rand } from '/egotrip/js/utils/Random.js';
 
 const UNIT = new THREE.BoxGeometry(1, 1, 1), MATS = new Map();
 const mat = c => MATS.get(c) || MATS.set(c, lambert(c)).get(c);

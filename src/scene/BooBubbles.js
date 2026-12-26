@@ -1,5 +1,5 @@
-import { pick } from '/egotrip/js/utils/Random.js';
 import { label } from './helpers.js';
+import { pick } from '/egotrip/js/utils/Random.js';
 
 export default class BooBubbles {
   constructor(scene, crowd, sound, count = 7) {

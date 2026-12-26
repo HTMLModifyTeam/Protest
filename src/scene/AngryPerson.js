@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { rand, pick } from '/egotrip/js/utils/Random.js';
 import { label } from './helpers.js';
+import { pick, rand } from '/egotrip/js/utils/Random.js';
 
 const skin = new THREE.MeshLambertMaterial({ color: '#efc39e' });
 const shirt = new THREE.MeshLambertMaterial({ color: '#514b4a' });

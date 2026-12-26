@@ -1,5 +1,5 @@
-import { pick, rand } from '/egotrip/js/utils/Random.js';
 import { label } from './helpers.js';
+import { pick, rand } from '/egotrip/js/utils/Random.js';
 
 const BANNERS = {
   store: [['📢 여름맞이… 아니 겨울 대세일', '#7b3fb0', '#ffffff'], ['✨ 신제품 출시! 픽셀 콜라', '#2f5bd8', '#ffffff'], ['✨ NEW 게임패드 입고', '#13a08a', '#fff4de']],
