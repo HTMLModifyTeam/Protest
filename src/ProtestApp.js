@@ -5,7 +5,7 @@ import { PEOPLE, NOW, STYLE } from '/egotrip/js/data/data.js';
 import { clamp } from '/egotrip/js/utils/Math.js';
 import SoundFX from './audio/SoundFX.js';
 import { fitNearPlane } from '/libs/fitNearPlane.js';
-import { initPeopleMaterials } from './chars/materials.js';
+import { initPeopleMaterials } from '/egotrip/main.js';
 import BooBubbles from './scene/BooBubbles.js';
 import CameraRig from './scene/CameraRig.js';
 import Crowd from './scene/Crowd.js';

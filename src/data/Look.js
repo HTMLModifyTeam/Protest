@@ -1,4 +1,4 @@
-import { pick, rand } from '../../../../js/utils/Random.js';
+import { pick, rand } from '/egotrip/js/utils/Random.js';
 const TOPS = ['#ee4a2c', '#2f5bd8', '#13a08a', '#ffbf2e', '#7b3fb0', '#ff7aa8', '#3aa860', '#8c6f5a', '#4a4f6a'];
 
 /** Random body and clothes: height, weight, stripes and skirts. */
