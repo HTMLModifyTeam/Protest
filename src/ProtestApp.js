@@ -13,7 +13,7 @@ import World from './scene/World.js';
 import { initStyle } from '/egotrip/js/core/toonStyle.js';
 import { NOW, PEOPLE, STYLE } from '/egotrip/js/data/data.js';
 import { clamp } from '/egotrip/js/utils/Math.js';
-import { initPeopleMaterials } from '/egotrip/main.js';
+import { initPeopleMaterials } from '/egotrip/js/core/Materials.js';
 import { fitNearPlane } from '/libs/fitNearPlane.js';
 
 export default class ProtestApp {
