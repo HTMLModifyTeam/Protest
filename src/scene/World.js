@@ -22,6 +22,9 @@ export default class World {
     this.dayLength = 120;
     this.dayTime = .35; // seconds per day; 0 = midnight, .5 = noon
     this.lamps = [];
+    // every unlit window (city, houses, committee building) shares one material that follows the sky
+    this.paneMat = new THREE.MeshLambertMaterial({ color: '#9fd3ee' });
+    for (const color of ['#4a6272', '#34495e']) MATS.set(color, this.paneMat);
     this.clock = new SkyClock(this.scene);
     this.scenery = new Scenery(this.scene);
     const glowing = (color, emissive, more) => new THREE.MeshLambertMaterial({
@@ -502,6 +505,11 @@ export default class World {
     this.plaza.intensity = 14 * night;
     this.litWindow.emissiveIntensity = night;
     this.inside.emissiveIntensity = .9 * night;
+    // windows: sky blue by day, orange at dusk, navy or warm yellow at night
+    const dayGlass = new THREE.Color('#9fd3ee'), evening = new THREE.Color('#f2a36b');
+    this.paneMat.color.set('#1b2540').lerp(dayGlass, day).lerp(evening, dusk * .6);
+    this.litWindow.color.set('#ffd27a').lerp(dayGlass, day).lerp(evening, dusk * .4);
+    this.glass.color.set('#6f86b8').lerp(new THREE.Color('#bfe9f5'), day);
     // car lamps come on at dusk
     const lamp = THREE.MathUtils.smoothstep(night, .35, .75);
     this.headMat.color.set('#8f8c80').lerp(new THREE.Color('#fffbe0'), lamp);

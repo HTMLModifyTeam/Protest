@@ -7,6 +7,10 @@ const shirt = new THREE.MeshLambertMaterial({ color: '#514b4a' });
 const frame = new THREE.MeshLambertMaterial({ color: '#eee7da' });
 const dark = new THREE.MeshLambertMaterial({ color: '#28272a' });
 
+// window colors: [room light off, room light on]
+const ROOM = [new THREE.Color('#1c2333'), new THREE.Color('#ffd27a')];
+const GLASS = [new THREE.Color('#3d4a63'), new THREE.Color('#ffe7ae')];
+
 /** A neighbor who opens one street-facing window after the crowd has been loud for a while. */
 export default class AngryPerson {
   constructor(scene, windows, sound) {
@@ -25,6 +29,10 @@ export default class AngryPerson {
     const x = entry.x, y = entry.y, z = entry.z;
     const group = new THREE.Group();
     g.add(group);
+    // the room behind the neighbor: its color shows whether the light is on
+    const room = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 1.02), new THREE.MeshBasicMaterial({ color: ROOM[0] }));
+    room.position.set(x, y, z + .02);
+    group.add(room);
     const chest = new THREE.Mesh(new THREE.BoxGeometry(.57, .62, .22), shirt);
     chest.position.set(x, y - .23, z + .08);
     group.add(chest);
@@ -47,7 +55,7 @@ export default class AngryPerson {
     const shutter = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1.08, .09), frame);
     shutter.position.x = .52;
     hinge.add(shutter);
-    const inset = new THREE.Mesh(new THREE.BoxGeometry(.82, .86, .025), new THREE.MeshLambertMaterial({ color: '#78909b' }));
+    const inset = new THREE.Mesh(new THREE.BoxGeometry(.82, .86, .025), new THREE.MeshBasicMaterial({ color: GLASS[0] }));
     inset.position.set(.52, 0, .06);
     hinge.add(inset);
     const handle = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), dark);
@@ -57,7 +65,7 @@ export default class AngryPerson {
     bubble.position.set(x, y + .9, z + .16);
     bubble.visible = false;
     g.add(bubble);
-    entry.reaction = { group, hinge, bubble };
+    entry.reaction = { group, hinge, bubble, room: room.material, glass: inset.material };
     group.visible = false;
     hinge.visible = false;
     return entry.reaction;
@@ -73,9 +81,17 @@ export default class AngryPerson {
     bits.hinge.visible = true;
     bits.bubble.visible = true;
     bits.hinge.rotation.y = 0;
+    this.setLight(0); // the window starts dark
     this.state = 'opening';
     this.timer = .45;
     this.sound?.angry('시끄러워!', { noSound: true, pitch: rand(.6, 1.5), vol: 0.9 });
+  }
+
+  /** 0 = dark room, 1 = light on */
+  setLight(level) {
+    const { room, glass } = this.current.reaction;
+    room.color.lerpColors(ROOM[0], ROOM[1], level);
+    glass.color.lerpColors(GLASS[0], GLASS[1], level);
   }
 
   finish() {
@@ -106,6 +122,8 @@ export default class AngryPerson {
       this.timer -= dt;
       const u = THREE.MathUtils.clamp(1 - this.timer / .45, 0, 1);
       entry.reaction.hinge.rotation.y = -1.25 * u * u * (3 - 2 * u);
+      // the switch clicks on with a short flicker
+      this.setLight(u < .35 ? 0 : u < .5 ? 1 : u < .65 ? .15 : 1);
       if (this.timer <= 0) {
         this.state = 'speaking';
         this.timer = 2.1;
@@ -113,6 +131,7 @@ export default class AngryPerson {
       return;
     }
     if (this.state === 'speaking') {
+      this.setLight(1);
       if ((this.timer -= dt) <= 0) {
         this.state = 'closing';
         this.timer = .45;
@@ -122,6 +141,7 @@ export default class AngryPerson {
     this.timer -= dt;
     const u = THREE.MathUtils.clamp(1 - this.timer / .45, 0, 1);
     entry.reaction.hinge.rotation.y = -1.25 * (1 - u * u * (3 - 2 * u));
+    this.setLight(1 - u); // lights out while the window closes
     if (this.timer <= 0) this.finish();
   }
 }
