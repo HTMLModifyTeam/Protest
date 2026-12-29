@@ -3,8 +3,12 @@ import { Person } from '/egotrip/js/objects/person.js';
 import { rand } from '/egotrip/js/utils/Random.js';
 
 const HOME = -7.2, SPOT = -5.35; // doorway, and just behind the barrier (z -4.8)
-const LINES = ['조용히 하세요!', '검토 중입니다!', '규정대로 했습니다!', '당장 해산하세요!', '쓰레기 던지지 마세요!', '민원은 서면으로!', '답변은 추후에!', '업무 방해입니다!', '경찰 부른다!'];
-const PANIC = ['으악! 그만!', '내 양복!', '점심 먹고 올게요!', '담당자가 없어요!'];
+const LINES = ['조용히 하세요!', '검토 중입니다!', '규정대로 했습니다!', '당장 해산하세요!', '쓰레기 던지지 마세요!', '민원은 서면으로!', '답변은 추후에!', '업무 방해입니다!'];
+const PANIC = ['으악! 그만!', '내 양복!', '{meal} 먹고 올게요!', '담당자가 없어요!', '으악! 죄송합니다!', '나한테 던지지 마세요!', '이제 혐규를 용서할게요!'];
+const MEALS = ['아침', '점심', '저녁'];
+
+/** time: World.dayTime (0 = midnight, .5 = noon) */
+export const mealAt = time => time >= 5 / 24 && time < 11 / 24 ? '아침' : time >= 11 / 24 && time < 16 / 24 ? '점심' : '저녁';
 const PHASES = [
   ['enter', 1.8],
   ['shush', 1.1],
@@ -12,6 +16,7 @@ const PHASES = [
   ['scare', 1.2],
   ['flee', 1.1]
 ];
+
 const FACE = {
   enter: 'angry',
   shush: 'focus',
@@ -47,7 +52,9 @@ export default class Official {
       return { text, m };
     };
     this.lines = LINES.map(bubble);
-    this.panic = PANIC.map(bubble);
+    // the meal line gets one bubble per meal
+    this.panic = PANIC.flatMap(text => text.includes('{meal}') ? MEALS.map(meal => ({ ...bubble(text.replace('{meal}', meal)), meal })) : [bubble(text)]);
+    this.dayTime = .5;
     this.line = null;
     this.gait = 0;
     this.walking = false;
@@ -77,7 +84,7 @@ export default class Official {
   say(list) {
     if (this.line) this.line.m.visible = false;
     if (!list) return;
-    const choices = list.filter(l => l.text !== this.last); // never the same line twice in a row
+    const choices = list.filter(l => l.text !== this.last && (!l.meal || l.meal === mealAt(this.dayTime))); // never the same line twice in a row
     this.line = choices[Math.random() * choices.length | 0];
     this.last = this.line.text;
     this.line.m.visible = true;

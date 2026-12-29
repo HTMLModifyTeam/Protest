@@ -57,7 +57,9 @@ export default class ProtestApp {
     addEventListener('keydown', e => {
       if (e.code === 'KeyV' && !this.intro.active) toggleView();
     });
-    this.intro = new Intro(this.sound);
+    this.neighborCamera = new THREE.PerspectiveCamera(42, 4 / 3, .1, 300);
+    this.neighborFrame = document.getElementById('neighbor-cam');
+    this.intro = new Intro(this.sound, () => this.setFirstPerson(true));
   }
 
   setFirstPerson(on) {
@@ -93,6 +95,7 @@ export default class ProtestApp {
     if (this.player.active) this.player.update(dt, this.crowd.members);
     else this.view.update();
     this.world.update(dt, this.view.camera);
+    this.official.dayTime = this.world.dayTime;
     this.official.update(dt, t, this.view.camera, this.crowd.members);
     const target = this.official.active ? this.official.root.position : null;
     this.crowd.update(dt, t, p => {
@@ -103,7 +106,9 @@ export default class ProtestApp {
     this.noise = Math.max(0, this.noise - dt * .45);
     this.neighbor.update(dt, this.noise, this.world.dayTime);
     this.world.building.visible = this.view.camera.position.z > -6;
-    this.boos.update(dt, this.view.camera, () => { this.noise = Math.min(5, this.noise + .24); });
+    this.boos.update(dt, this.view.camera, () => {
+      this.noise = Math.min(5, this.noise + .24);
+    });
   }
 
   render() {
@@ -114,9 +119,36 @@ export default class ProtestApp {
     try {
       this.effect.render(this.world.scene, this.view.camera);
       R.clearDepth();
+      this.renderNeighbor();
     } finally {
       PEOPLE.drawing = false;
     }
+  }
+
+  /** Picture-in-picture of the noisy neighbor, drawn inside the #neighbor-cam frame. */
+  renderNeighbor() {
+    const frame = this.neighborFrame, entry = this.neighbor.current;
+    if (!frame) return;
+    frame.hidden = !entry;
+    if (!entry) return;
+    const R = this.renderer, building = entry.building, camera = this.neighborCamera;
+    const wasVisible = building.visible;
+    building.visible = true; // the orbit view may be hiding this block
+    building.updateMatrixWorld(true);
+    const at = building.localToWorld(new THREE.Vector3(entry.x, entry.y + .25, entry.z));
+    camera.position.copy(building.localToWorld(new THREE.Vector3(entry.x, entry.y + .35, entry.z + 4.2)));
+    camera.lookAt(at);
+    const box = frame.getBoundingClientRect(), y = innerHeight - box.bottom;
+    camera.aspect = box.width / box.height;
+    camera.updateProjectionMatrix();
+    R.setViewport(box.left, y, box.width, box.height);
+    R.setScissor(box.left, y, box.width, box.height);
+    R.setScissorTest(true);
+    R.clear();
+    this.effect.render(this.world.scene, camera);
+    R.setScissorTest(false);
+    R.setViewport(0, 0, innerWidth, innerHeight);
+    building.visible = wasVisible;
   }
 
   throwAll() {

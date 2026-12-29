@@ -357,3 +357,40 @@ nav #view {
     bottom: calc(16px + env(safe-area-inset-bottom, 0px))
   }
 }
+
+/* 시끄러운 이웃 카메라 (화면은 캔버스에 그려지고, 이 요소는 테두리와 자막) */
+.neighbor-cam {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  width: min(280px, 40vw);
+  aspect-ratio: 4 / 3;
+  box-sizing: border-box;
+  border: 3px solid #fff4de;
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 3
+}
+
+.neighbor-cam[hidden] {
+  display: none
+}
+
+.neighbor-cam span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px;
+  background: rgba(166, 44, 36, .9);
+  color: #fff;
+  font: 700 13px system-ui, sans-serif;
+  text-align: center
+}
+
+/* 좁은 화면에서는 후원 링크 아래에 */
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .neighbor-cam {
+    top: calc(70px + env(safe-area-inset-top, 0px))
+  }
+}
