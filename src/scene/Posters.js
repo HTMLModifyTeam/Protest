@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { pick, randi } from '/egotrip/js/utils/Random.js';
+import { getWeekday } from '../utils/DateUtils.js';
 
 const KINDS = {
   wanted: { bg: '#e9d3a0', ink: '#4a2b12', title: '수 배', art: '🐛', lines: ['게임 버그', '현상금 500원', '말 안 듣는 NPC'] },
   help: { bg: '#ffffff', ink: '#14315c', title: '알바 구함', art: '🙋', lines: ['주말 가능자', '시급 협의', '초보 환영'] },
-  protest: { bg: '#b3161b', ink: '#fff4de', title: '검열 반대', art: '✊', lines: ['기준을 공개하라', '게임은 죄가 없다', `토요일 ${randi(0, 23)}시 집결`] },
+  protest: { bg: '#b3161b', ink: '#fff4de', title: '검열 반대', art: '✊', lines: ['기준을 공개하라', '게임은 죄가 없다', `${getWeekday(randi(0, 6))} ${randi(0, 23)}시 집결`] },
   food: { bg: '#ffbf2e', ink: '#7a1f10', title: '맛있다!', art: ['🍗', '🍜', '🍕'], lines: ['치킨 1+1', '떡볶이 4,000원', '피자 배달'] },
 };
 
