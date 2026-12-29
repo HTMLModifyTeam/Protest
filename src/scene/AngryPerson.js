@@ -59,11 +59,15 @@ export default class AngryPerson {
     const handle = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), dark);
     handle.position.set(.87, 0, .09);
     hinge.add(handle);
-    const bubble = label('시끄러워!', 1.8, .58, '#fff4de', '#a62c24');
-    bubble.position.set(x, y + .9, z + .16);
-    bubble.visible = false;
-    g.add(bubble);
-    entry.reaction = { group, hinge, bubble };
+    // one bubble per line, wide enough for the longest one
+    const bubbles = ANGRY_DIALOGUES.map(text => {
+      const bubble = label(text, 3.2, .58, '#fff4de', '#a62c24');
+      bubble.position.set(x, y + .9, z + .3);
+      bubble.visible = false;
+      g.add(bubble);
+      return { text, bubble };
+    });
+    entry.reaction = { group, hinge, bubbles, bubble: bubbles[0].bubble };
     group.visible = false;
     hinge.visible = false;
     return entry.reaction;
@@ -75,13 +79,17 @@ export default class AngryPerson {
     const entry = this.current = pick(visible.length ? visible : this.windows);
     const bits = this.prepare(entry);
     entry.pane.visible = false;
+    // random line, never the same one twice in a row; the bubble and the voice match
+    const line = pick(bits.bubbles.filter(l => l.text !== this.lastLine));
+    this.lastLine = line.text;
+    bits.bubble = line.bubble;
     bits.group.visible = true;
     bits.hinge.visible = true;
     bits.bubble.visible = true;
     bits.hinge.rotation.y = 0;
     this.state = 'opening';
     this.timer = .45;
-    this.sound?.angry(pick(ANGRY_DIALOGUES), { noSound: true, pitch: rand(.6, 1.5), vol: 0.9 });
+    this.sound?.angry(line.text, { noSound: true, pitch: rand(.6, 1.5), vol: 0.9 });
   }
 
   finish() {
