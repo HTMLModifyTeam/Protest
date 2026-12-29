@@ -59,7 +59,7 @@ export default class ProtestApp {
     });
     this.neighborCamera = new THREE.PerspectiveCamera(42, 4 / 3, .1, 300);
     this.neighborFrame = document.getElementById('neighbor-cam');
-    this.intro = new Intro(this.sound, () => this.setFirstPerson(true));
+    this.intro = new Intro(this.sound);
   }
 
   setFirstPerson(on) {
