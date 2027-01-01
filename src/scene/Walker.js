@@ -6,7 +6,7 @@ import { pick, rand } from '/egotrip/js/utils/Random.js';
 const SIDES = [['L', 1, 0], ['R', -1, .5]];
 
 /** A pedestrian with two actions: "walk" (eyes ahead) and "watch" (walks on while looking at the protest). */
-export class Walker extends Person {
+export default class Walker extends Person {
   constructor(lane, x = rand(-25, 25)) {
     super(randomLook());
     this.dir = Math.random() < .5 ? 1 : -1;

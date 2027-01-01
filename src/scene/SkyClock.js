@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { getWeekday } from '../utils/DateUtils.js';
 
 /** Sun and moon in the sky, plus an on-screen day counter with their position on an arc. */
-export class SkyClock {
+export default class SkyClock {
   constructor(scene) {
     this.day = 1;
     this.last = null;

@@ -19,10 +19,12 @@ const toggle = () => {
   btn.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
   btn.title = on ? '소리 끄기' : '소리 켜기';
 };
+
 btn.addEventListener('click', toggle);
 document.getElementById('all').addEventListener('click', () => {
   if (!app.sound.on) toggle();
   app.throwAll();
 });
+
 toggle();
 app.loop();

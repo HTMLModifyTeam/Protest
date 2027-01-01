@@ -1,12 +1,14 @@
 import * as THREE from 'three';
 import banner from './Banners.js';
 import billboard from './Billboards.js';
+import carModel from './CarModel.js';
 import { label, lambert } from './helpers.js';
 import NewsCrew from './NewsCrew.js';
 import poster from './Posters.js';
 import Scenery from './Scenery.js';
-import { SkyClock } from './SkyClock.js';
-import { Walker } from './Walker.js';
+import SkyClock from './SkyClock.js';
+import Walker from './Walker.js';
+import Weather from './Weather.js';
 import { pick, rand } from '/egotrip/js/utils/Random.js';
 
 const UNIT = new THREE.BoxGeometry(1, 1, 1), MATS = new Map();
@@ -61,6 +63,8 @@ export default class World {
     this.makeStreet();
     this.makeCity();
     this.makeCars();
+    this.weather = new Weather(this.scene, this.scenery);
+    this.makeStreetFurniture();
     this.makeWalkers();
     this.news = new NewsCrew(this.scene);
     const b = (s, c, p) => this.box(this.building, s, c, p);
@@ -414,6 +418,43 @@ export default class World {
     }
   }
 
+  // benches and trash cans at random spots along both sidewalks, clear of walkers, lamps and the van
+  makeStreetFurniture() {
+    const spots = [];
+    const free = (x, z) => spots.every(s => Math.hypot(s[0] - x, s[1] - z) > 2.4);
+    // [z, which way a bench faces, x ranges]
+    for (const [z, turn, ranges, count] of [[15.7, Math.PI, [[-26, -18], [-15, -3], [3, 15], [18, 26]], 9], [2.2, 0, [[-27, -13], [13, 27]], 5]]) {
+      for (let n = 0, tries = 0; n < count && tries < 60; tries++) {
+        const [lo, hi] = pick(ranges), x = rand(lo, hi);
+        if (!free(x, z)) continue;
+        spots.push([x, z]);
+        Math.random() < .55 ? this.makeBench(x, z, turn) : this.makeTrashCan(x, z);
+        n++;
+      }
+    }
+  }
+
+  makeBench(x, z, turn) {
+    const g = new THREE.Group();
+    for (const dz of [-.17, 0, .17]) this.box(g, [1.6, .06, .14], '#a8703f', [0, .45, dz]); // seat slats
+    for (const y of [.68, .86]) this.box(g, [1.6, .14, .05], '#a8703f', [0, y, -.28]);      // back rest
+    for (const px of [-.68, .68]) {
+      this.box(g, [.08, .45, .5], '#2f3338', [px, .22, 0]);
+      this.box(g, [.08, .52, .07], '#2f3338', [px, .7, -.3]);
+    }
+    g.position.set(x, 0, z); g.rotation.y = turn; this.scene.add(g);
+  }
+
+  makeTrashCan(x, z) {
+    this.binShape ||= [new THREE.CylinderGeometry(.3, .25, .8, 14), new THREE.CylinderGeometry(.33, .33, .1, 14)];
+    const color = pick(['#3f7d5c', '#4a6fa5', '#6b7076']);
+    this.binShape.forEach((geo, i) => {
+      const m = new THREE.Mesh(geo, mat(i ? '#2f3338' : color));
+      m.position.set(x, i ? .85 : .4, z); m.castShadow = true; this.scene.add(m);
+    });
+    this.box(this.scene, [.22, .05, .22], '#15161a', [x, .91, z]);
+  }
+
   makeTree(x, z) {
     this.box(this.scene, [.22, 1.5, .22], '#6e4a30', [x, .75, z]);
     const top = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(.8, 1.05), 1), this.scenery.leaf);
@@ -448,18 +489,7 @@ export default class World {
   }
 
   spawnCar(x) {
-    const g = new THREE.Group(),
-      colors = ['#e64e3d', '#f2c14e', '#e9ecef', '#2f5bd8', '#36434d', '#43a982'];
-    this.box(g, [2.9, .72, 1.35], pick(colors), [0, .62, 0]);
-    this.box(g, [1.48, .72, 1.12], '#a9c5cf', [-.1, 1.24, 0]);
-    const rubber = lambert('#25272b');
-    for (const wx of [-.92, .92])
-      for (const wz of [-.73, .73]) {
-        const w = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .15, 12), rubber);
-        w.rotation.x = Math.PI / 2;
-        w.position.set(wx, .35, wz);
-        g.add(w);
-      }
+    const g = carModel();
     for (const wz of [-.38, .38]) {
       const l = new THREE.Mesh(new THREE.BoxGeometry(.08, .18, .24), this.headMat);
       l.position.set(1.48, .65, wz);
@@ -537,7 +567,8 @@ export default class World {
     this.blinker.color.set(this.time % 1 < .5 ? '#ffb000' : '#5a4300');
     this.news.update(dt, this.time, this.cars, camera);
     this.scenery.update(dt, this.scene.background);
-    this.clock.season = this.scenery.season;
+    this.weather.update(dt, this.sun, this.hemi);
+    this.clock.season = `${this.scenery.season} ${this.weather.icon}`;
     this.time += dt;
     for (const p of this.walkers) p.walk(dt, this.time, this.walkers);
     if (camera) {
